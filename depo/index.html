@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14213d" />
+    <title>Depo Teslim Takip</title>
+    <link rel="manifest" href="manifest.json?v=5" />
+    <link rel="stylesheet" href="styles.css?v=5" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Sayfa menüsü">
+        <button class="rail-button active" data-view="home" title="Ana tablo">
+          <span class="icon">⌂</span>
+          <span>Ana</span>
+        </button>
+        <button class="rail-button" data-view="people" title="Personel listesi">
+          <span class="icon">☷</span>
+          <span>Personel</span>
+        </button>
+        <button class="rail-button" data-view="products" title="Ürün listesi">
+          <span class="icon">▦</span>
+          <span>Ürünler</span>
+        </button>
+        <button class="rail-button" data-view="critical" title="Kritik stok">
+          <span class="icon">!</span>
+          <span>Kritik</span>
+        </button>
+        <button class="rail-button" data-view="tv" title="TV teslimleri">
+          <span class="icon">▣</span>
+          <span>TV</span>
+        </button>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Depo teslim ekranı</p>
+            <h1>Malzeme ve TV Teslim Takip</h1>
+          </div>
+          <div class="toolbar">
+            <button id="addDeliveryBtn" class="primary-button">+ Satır Ekle</button>
+            <button id="exportBtn" class="ghost-button">CSV Aktar</button>
+            <button id="clearFiltersBtn" class="ghost-button">Filtreleri Temizle</button>
+            <button id="menuToggleBtn" class="menu-toggle" aria-label="Menüyü aç">☰</button>
+          </div>
+        </header>
+
+        <section id="homeView" class="view active-view" aria-label="Ana teslim tablosu">
+          <div class="status-strip">
+            <div>
+              <strong id="todayText"></strong>
+              <span>Yeni satırlarda teslim tarihi otomatik bugüne ayarlanır.</span>
+            </div>
+            <div>
+              <strong id="deliveryCount">0</strong>
+              <span>kayıt</span>
+            </div>
+          </div>
+
+          <div class="sheet-frame">
+            <table class="sheet-table" id="deliveryTable">
+              <thead>
+                <tr class="filter-row">
+                  <th><input data-filter="tower" placeholder="Kule filtrele" /></th>
+                  <th><input data-filter="person" placeholder="Personel filtrele" /></th>
+                  <th><input data-filter="brand" placeholder="Marka filtrele" /></th>
+                  <th><input data-filter="product" placeholder="Ürün filtrele" /></th>
+                  <th><input data-filter="liveStock" placeholder="Stok" /></th>
+                  <th><input data-filter="quantity" placeholder="Adet" /></th>
+                  <th><input data-filter="date" placeholder="Tarih" /></th>
+                  <th><input data-filter="caseNo" placeholder="Vaka no" /></th>
+                  <th><input data-filter="signature" placeholder="İmza" /></th>
+                  <th></th>
+                </tr>
+                <tr>
+                  <th>Kule</th>
+                  <th>Personel Adı</th>
+                  <th>Marka</th>
+                  <th>Ürün</th>
+                  <th>Anlık Stok</th>
+                  <th>Adet</th>
+                  <th>Teslim Tarihi</th>
+                  <th>Vaka No</th>
+                  <th>İmza</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="deliveryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="peopleView" class="view full-sheet" aria-label="Personel listesi">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Tam ekran liste</p>
+              <h2>Personel Listesi</h2>
+            </div>
+            <button class="primary-button" id="addPersonBtn">+ Personel Ekle</button>
+          </div>
+          <div class="sheet-frame">
+            <table class="sheet-table compact">
+              <thead>
+                <tr>
+                  <th>Kule</th>
+                  <th>İsim Soyisim</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="peopleBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="criticalView" class="view full-sheet" aria-label="Kritik stok listesi">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Uyarı listesi</p>
+              <h2>Kritik Stok</h2>
+            </div>
+            <button class="primary-button" id="addCriticalBtn">+ Kritik Stok Ekle</button>
+          </div>
+          <div class="sheet-frame">
+            <table class="sheet-table compact">
+              <thead>
+                <tr>
+                  <th>Stok Adı</th>
+                  <th>Kritik Adet</th>
+                  <th>Anlık Stok</th>
+                  <th>Uyarı</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="criticalBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="productsView" class="view full-sheet" aria-label="Ürün listesi">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Tam ekran liste</p>
+              <h2>Ürünler</h2>
+            </div>
+            <button class="primary-button" id="addProductBtn">+ Ürün Ekle</button>
+          </div>
+          <div class="sheet-frame">
+            <table class="sheet-table compact">
+              <thead>
+                <tr>
+                  <th>Raf Numarası</th>
+                  <th>Birim</th>
+                  <th>Ürün Adı</th>
+                  <th>Güncel Adet</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tvView" class="view full-sheet" aria-label="TV teslimleri">
+          <div class="view-head">
+            <div>
+              <p class="eyebrow">Tam ekran liste</p>
+              <h2>TV Teslim Sayfası</h2>
+            </div>
+            <button class="primary-button" id="addTvBtn">+ TV Satırı Ekle</button>
+          </div>
+          <div class="sheet-frame">
+            <table class="sheet-table compact">
+              <thead>
+                <tr>
+                  <th>Kule</th>
+                  <th>Teslim Eden İsim Soyisim</th>
+                  <th>Depoya Teslim Edilen TV Seri No</th>
+                  <th>Personele Teslim Edilen TV Seri No</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="tvBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="suggestBox" class="suggest-box" hidden></div>
+
+    <dialog id="signatureDialog" class="signature-dialog">
+      <form method="dialog" class="signature-panel">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">İmza alanı</p>
+            <h2>Personel imzası</h2>
+          </div>
+          <button value="cancel" class="icon-button" aria-label="Kapat">×</button>
+        </div>
+        <canvas id="signatureCanvas" width="900" height="420"></canvas>
+        <div class="dialog-actions">
+          <button type="button" id="clearSignatureBtn" class="ghost-button">Temizle</button>
+          <button value="cancel" class="ghost-button">Vazgeç</button>
+          <button type="button" id="saveSignatureBtn" class="primary-button">Onayla</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="menuBackdrop" class="menu-backdrop" hidden></div>
+    <nav id="rightMenu" class="right-menu" aria-label="Sağ menü" hidden>
+      <div class="right-menu-head">
+        <div>
+          <p class="eyebrow">Menü</p>
+          <h2>Listeler</h2>
+        </div>
+        <button id="menuCloseBtn" class="icon-button" aria-label="Menüyü kapat">×</button>
+      </div>
+      <button class="menu-card" data-menu-view="people">
+        <strong>Personel Listesi</strong>
+        <span>Kule, isim ve soyisim satırları</span>
+      </button>
+      <button class="menu-card" data-menu-view="products">
+        <strong>Ürünler</strong>
+        <span>Raf numarası, birim, ürün adı ve güncel adet</span>
+      </button>
+      <button class="menu-card" data-menu-view="critical">
+        <strong>Kritik Stok</strong>
+        <span>Ürün bazında uyarı eşiği</span>
+      </button>
+      <button class="menu-card" data-menu-view="tv">
+        <strong>TV</strong>
+        <span>TV seri no teslim ekranı</span>
+      </button>
+    </nav>
+
+    <script src="staff-data.js?v=5"></script>
+    <script src="product-data.js?v=5"></script>
+    <script src="app.js?v=5"></script>
+  </body>
+</html>
